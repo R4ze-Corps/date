@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite para um Date</title>
+  <style>
+    :root {
+      --rose-50: #fff1f7;
+      --rose-100: #ffe0ef;
+      --rose-300: #ff8fbd;
+      --rose-500: #ef4f8f;
+      --rose-700: #bd236b;
+      --plum: #4b1230;
+      --white: #fffafd;
+      --shadow: rgba(139, 22, 79, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px 0;
+      color: var(--plum);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.86), transparent 24rem),
+        linear-gradient(135deg, #ffd5e8 0%, #ff9fc8 44%, #ff6faf 100%);
+    }
+
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      transform: rotate(45deg);
+      opacity: 0.52;
+      background: rgba(255, 255, 255, 0.78);
+      animation: floatUp var(--duration) linear infinite;
+      animation-delay: var(--delay);
+      left: var(--left);
+      bottom: -12vh;
+      filter: drop-shadow(0 10px 20px rgba(189, 35, 107, 0.18));
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .heart::before {
+      left: -50%;
+    }
+
+    .heart::after {
+      top: -50%;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(45deg) scale(0.86);
+      }
+      100% {
+        transform: translateY(-120vh) rotate(45deg) scale(1.08);
+      }
+    }
+
+    main {
+      width: min(92vw, 560px);
+      padding: clamp(28px, 6vw, 54px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      text-align: center;
+      background: rgba(255, 250, 253, 0.78);
+      box-shadow: 0 24px 80px var(--shadow);
+      backdrop-filter: blur(18px);
+      position: relative;
+      z-index: 1;
+    }
+
+    #remember-card,
+    #video-card {
+      width: min(94vw, 760px);
+      padding: clamp(24px, 4vw, 42px) clamp(18px, 5vw, 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #remember-card.hidden,
+    #video-card.hidden {
+      display: none;
+    }
+
+    .badge {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-size: 34px;
+      line-height: 1;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--rose-500), var(--rose-700));
+      box-shadow: 0 12px 26px rgba(189, 35, 107, 0.26);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 16px auto 0;
+      max-width: 36ch;
+      font-size: clamp(1rem, 3vw, 1.16rem);
+      color: #7a2450;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .single-action {
+      grid-template-columns: minmax(0, 220px);
+      justify-content: center;
+    }
+
+    button {
+      min-height: 54px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      font: 700 1rem/1 "Segoe UI", system-ui, sans-serif;
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .yes {
+      color: var(--white);
+      background: linear-gradient(145deg, #f25798, #c62370);
+      box-shadow: 0 12px 22px rgba(189, 35, 107, 0.28);
+    }
+
+    .no {
+      color: #8a2454;
+      background: var(--rose-100);
+      box-shadow: inset 0 0 0 1px rgba(189, 35, 107, 0.16);
+    }
+
+    .result,
+    .final-result,
+    .remember-result {
+      min-height: 28px;
+      margin-top: 22px;
+      font-weight: 700;
+      color: var(--rose-700);
+    }
+
+    .photo-frame {
+      width: min(100%, 470px);
+      margin: 20px auto 22px;
+      padding: 18px;
+      border: 0;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.9) 0 10px, transparent 11px),
+        radial-gradient(circle at 88% 82%, rgba(255, 255, 255, 0.82) 0 12px, transparent 13px),
+        linear-gradient(145deg, #ff5f9f, #fff0f7 24%, #ff8fbd 48%, #c62370 78%, #fff6fb);
+      box-shadow:
+        0 24px 48px rgba(189, 35, 107, 0.26),
+        0 0 0 6px rgba(255, 246, 251, 0.86),
+        0 0 0 11px rgba(239, 79, 143, 0.18),
+        inset 0 0 0 3px #fffafd,
+        inset 0 0 0 7px rgba(255, 143, 189, 0.72),
+        inset 0 0 0 12px rgba(255, 255, 255, 0.54);
+      position: relative;
+    }
+
+    .photo-frame::before,
+    .photo-frame::after {
+      content: "♥";
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--white);
+      font-size: 22px;
+      background: linear-gradient(145deg, var(--rose-500), var(--rose-700));
+      box-shadow: 0 8px 18px rgba(189, 35, 107, 0.26);
+      z-index: 2;
+    }
+
+    .photo-frame::before {
+      top: -18px;
+      left: -18px;
+    }
+
+    .photo-frame::after {
+      right: -18px;
+      bottom: -18px;
+    }
+
+    .frame-lace {
+      position: absolute;
+      inset: 12px;
+      border: 2px dashed rgba(255, 250, 253, 0.9);
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 2px rgba(239, 79, 143, 0.26),
+        0 0 0 1px rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .frame-lace::before,
+    .frame-lace::after {
+      content: "♡";
+      position: absolute;
+      color: var(--white);
+      font-size: 30px;
+      line-height: 1;
+      text-shadow: 0 4px 10px rgba(189, 35, 107, 0.32);
+    }
+
+    .frame-lace::before {
+      top: -21px;
+      right: 42px;
+    }
+
+    .frame-lace::after {
+      left: 42px;
+      bottom: -21px;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: contain;
+      border-radius: 4px;
+      border: 10px solid #fffafd;
+      background: #fffafd;
+      box-shadow:
+        0 0 0 1px rgba(189, 35, 107, 0.22),
+        0 12px 22px rgba(189, 35, 107, 0.18),
+        inset 0 0 0 1px rgba(189, 35, 107, 0.12);
+      position: relative;
+      z-index: 0;
+    }
+
+    .quote {
+      max-width: 42ch;
+      margin: 0 auto;
+      font-size: clamp(1.05rem, 2.7vw, 1.32rem);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--rose-700);
+    }
+
+    .video-title {
+      margin: 0 0 22px;
+      font-size: clamp(2.2rem, 7vw, 4.6rem);
+      line-height: 0.95;
+      color: var(--rose-700);
+      text-shadow: 0 8px 20px rgba(189, 35, 107, 0.18);
+    }
+
+    .video-frame {
+      width: min(100%, 560px);
+      margin: 0 auto 24px;
+      padding: 18px;
+      border-radius: 8px;
+      position: relative;
+      background:
+        linear-gradient(#fffafd, #fffafd) padding-box,
+        repeating-linear-gradient(
+          90deg,
+          #ff5f9f 0 18px,
+          #ffd4e6 18px 34px,
+          #fff6fb 34px 46px,
+          #d52978 46px 64px
+        ) border-box;
+      border: 7px solid transparent;
+      box-shadow:
+        0 24px 52px rgba(189, 35, 107, 0.28),
+        0 0 0 7px rgba(255, 255, 255, 0.58),
+        inset 0 0 0 2px rgba(239, 79, 143, 0.24);
+    }
+
+    .video-frame::before,
+    .video-frame::after {
+      content: "♥";
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--white);
+      font-size: 24px;
+      background: linear-gradient(145deg, #ff6fae, #bd236b);
+      box-shadow: 0 10px 20px rgba(189, 35, 107, 0.3);
+      z-index: 2;
+    }
+
+    .video-frame::before {
+      top: -22px;
+      right: 34px;
+    }
+
+    .video-frame::after {
+      left: 34px;
+      bottom: -22px;
+    }
+
+    .video-frame video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border: 10px solid #fffafd;
+      border-radius: 6px;
+      background: #1f0f19;
+      box-shadow:
+        0 0 0 1px rgba(189, 35, 107, 0.2),
+        0 14px 26px rgba(189, 35, 107, 0.18);
+    }
+
+    .heart-date-button {
+      width: 148px;
+      height: 132px;
+      margin-top: 10px;
+      padding: 28px 22px 18px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-size: 0.98rem;
+      line-height: 1.12;
+      text-align: center;
+      background: linear-gradient(145deg, #ff65a5, #bd236b);
+      clip-path: polygon(50% 96%, 18% 68%, 5% 45%, 6% 22%, 22% 6%, 39% 8%, 50% 24%, 61% 8%, 78% 6%, 94% 22%, 95% 45%, 82% 68%);
+      box-shadow: 0 18px 30px rgba(189, 35, 107, 0.3);
+    }
+
+    .heart-date-button:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .date-message {
+      max-width: 46ch;
+      min-height: 0;
+      margin: 22px auto 0;
+      color: var(--rose-700);
+      font-size: clamp(1.02rem, 2.7vw, 1.24rem);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 560px) {
+      #remember-card,
+      #video-card {
+        width: min(94vw, 760px);
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true">
+    <span class="heart" style="--left: 8%; --size: 24px; --duration: 13s; --delay: -2s;"></span>
+    <span class="heart" style="--left: 20%; --size: 36px; --duration: 18s; --delay: -8s;"></span>
+    <span class="heart" style="--left: 34%; --size: 18px; --duration: 12s; --delay: -5s;"></span>
+    <span class="heart" style="--left: 49%; --size: 30px; --duration: 16s; --delay: -11s;"></span>
+    <span class="heart" style="--left: 63%; --size: 22px; --duration: 14s; --delay: -7s;"></span>
+    <span class="heart" style="--left: 78%; --size: 40px; --duration: 20s; --delay: -13s;"></span>
+    <span class="heart" style="--left: 90%; --size: 20px; --duration: 15s; --delay: -4s;"></span>
+  </div>
+
+  <main id="question-card">
+    <div class="badge" aria-hidden="true">♥</div>
+    <h1>Você aceita ir para um date?</h1>
+    <p>Escolha com carinho. A resposta certa está quase brilhando sozinha.</p>
+
+    <div class="actions">
+      <button class="yes" type="button">Sim</button>
+      <button class="no" type="button">Não</button>
+    </div>
+
+    <div class="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <main id="confirm-card" class="hidden">
+    <div class="badge" aria-hidden="true">♥</div>
+    <h1>Você tem certeza que realmente quer ir?</h1>
+    <p>Pensa bem... porque esse date pode ser inesquecível.</p>
+
+    <div class="actions single-action">
+      <button class="yes final-yes" type="button">Sim</button>
+    </div>
+
+    <div class="final-result" role="status" aria-live="polite"></div>
+  </main>
+
+  <main id="remember-card" class="hidden">
+    <div class="badge" aria-hidden="true">♥</div>
+    <div class="photo-frame">
+      <span class="frame-lace" aria-hidden="true"></span>
+      <img id="remember-photo" src="https://r2.fivemanage.com/YqPqCCtuKhCs9s9I25bXS/image-32.png" alt="Nossa lembrança especial" />
+    </div>
+    <p class="quote" id="remember-quote">Podemos não ser o casal perfeito, mas com você isso parece ser tão irrelevante</p>
+
+    <div class="actions single-action">
+      <button class="yes next-button" type="button">Próximo</button>
+    </div>
+
+    <div class="remember-result" role="status" aria-live="polite"></div>
+  </main>
+
+  <main id="video-card" class="hidden">
+    <h1 class="video-title">REMEMBER</h1>
+    <div class="video-frame">
+      <video controls playsinline preload="metadata">
+        <source src="https://r2.fivemanage.com/YqPqCCtuKhCs9s9I25bXS/MedalTVGrandTheftAutoVFiveM20260612205916206.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <p class="quote">Espero poder retribuir todo esse amor e carinho que você merece</p>
+
+    <button class="heart-date-button" type="button">vamos ao date?</button>
+    <div class="date-message" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const questionCard = document.querySelector("#question-card");
+    const confirmCard = document.querySelector("#confirm-card");
+    const rememberCard = document.querySelector("#remember-card");
+    const videoCard = document.querySelector("#video-card");
+    const result = document.querySelector(".result");
+    const yesButton = document.querySelector(".yes");
+    const noButton = document.querySelector(".no");
+    const finalYesButton = document.querySelector(".final-yes");
+    const finalResult = document.querySelector(".final-result");
+    const rememberPhoto = document.querySelector("#remember-photo");
+    const rememberQuote = document.querySelector("#remember-quote");
+    const nextButton = document.querySelector(".next-button");
+    const rememberResult = document.querySelector(".remember-result");
+    const heartDateButton = document.querySelector(".heart-date-button");
+    const dateMessage = document.querySelector(".date-message");
+    let rememberStep = 0;
+
+    function acceptDate() {
+      questionCard.classList.add("hidden");
+      confirmCard.classList.remove("hidden");
+    }
+
+    yesButton.addEventListener("click", acceptDate);
+    function turnNoIntoYes() {
+      noButton.textContent = "Sim";
+      noButton.classList.remove("no");
+      noButton.classList.add("yes");
+      noButton.removeEventListener("click", turnNoIntoYes);
+      noButton.addEventListener("click", acceptDate);
+      result.textContent = "Agora ficou fácil escolher.";
+    }
+
+    noButton.addEventListener("click", turnNoIntoYes);
+    finalYesButton.addEventListener("click", () => {
+      finalResult.textContent = "";
+      confirmCard.classList.add("hidden");
+      rememberCard.classList.remove("hidden");
+    });
+
+    nextButton.addEventListener("click", () => {
+      if (rememberStep === 0) {
+        rememberPhoto.src = "https://r2.fivemanage.com/YqPqCCtuKhCs9s9I25bXS/image-53.png";
+        rememberQuote.textContent = "Mas sempre quero estar ao seu lado porque me sinto tão feliz com você.";
+        rememberResult.textContent = "";
+        rememberStep = 1;
+        return;
+      }
+
+      rememberCard.classList.add("hidden");
+      videoCard.classList.remove("hidden");
+    });
+
+    heartDateButton.addEventListener("click", () => {
+      dateMessage.textContent = "Olha, não tenho palavras para descrever o quão importante você se tornou na minha vida. Eu espero muito estar sempre aqui ao seu lado, te amando hoje, amanhã e para sempre. S2";
+    });
+  </script>
+</body>
+</html>
